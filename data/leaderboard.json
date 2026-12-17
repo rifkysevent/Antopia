@@ -61,6 +61,16 @@
       "player": "Pemain",
       "level": 3,
       "level_name": "Rawa Bakau",
+      "time_seconds": 496.9,
+      "food_delivered": 300,
+      "crabs_defeated": 2,
+      "ants_born": 32,
+      "ants_dead": 0
+    },
+    {
+      "player": "Pemain",
+      "level": 3,
+      "level_name": "Rawa Bakau",
       "time_seconds": 499.37,
       "food_delivered": 300,
       "crabs_defeated": 0,

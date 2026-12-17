@@ -17,6 +17,5 @@ class Semut(Entitas):
             world
         )
 
-
     def update(self, dt, world):
         raise NotImplementedError("Kelas Semut harus diimplementasikan oleh jenis semut turunannya.")

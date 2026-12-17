@@ -38,8 +38,6 @@ class Kepiting(Entitas):
                 world
             )
 
-
-    
     def _move_to(self, target, dt, multiplier=1.0, world=None):
         return self.gerak_halus(
             target,

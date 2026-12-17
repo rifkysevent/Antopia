@@ -372,7 +372,7 @@ class LevelSimulation:
             if was_alive and not ant.alive:
                 self.ants_dead += 1
             if not ant.alive and getattr(ant, "carrying", False):
-                # Makanan yang dibawa semut mati jatuh dan dapat diambil lagi (SRS).
+                # Makanan yang dibawa semut mati jatuh dan dapat diambil lagi.
                 self.food_positions.append(ant.pos.copy())
                 ant.carrying = False
         

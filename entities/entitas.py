@@ -61,9 +61,7 @@ class Entitas(ABC):
                 math.atan2(self.velocity.y, self.velocity.x)
             ) + self.rotation_offset
 
-        # ==========================================
-        # COLLISION TEMBOK
-        # ==========================================
+        #tabrakan tembok
         next_x = self.x + self.velocity.x * dt
         next_y = self.y + self.velocity.y * dt
 
