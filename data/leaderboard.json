@@ -19,6 +19,16 @@
     },
     {
       "player": "Pemain",
+      "level": 1,
+      "level_name": "Halaman Rumput",
+      "time_seconds": 224.94,
+      "food_delivered": 100,
+      "crabs_defeated": 0,
+      "ants_born": 15,
+      "ants_dead": 0
+    },
+    {
+      "player": "Pemain",
       "level": 2,
       "level_name": "Pantai Berpasir",
       "time_seconds": 275.14,

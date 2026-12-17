@@ -421,19 +421,55 @@ class GameApp:
             sim.draw_entities(s)
 
         # ==========================================
-        # TOMBOL KEMBALI - POJOK KIRI ATAS
+        # TOMBOL KEMBALI - PANAH KECIL KANAN ATAS
         # ==========================================
-        self._add_button(
+        back_rect = pygame.Rect(1225, 15, 40, 40)
+
+        pygame.draw.rect(
             s,
-            pygame.Rect(20, 15, 200, 45),
-            "KEMBALI KE LEVEL",
-            "levels"
+            (247, 241, 221),
+            back_rect,
+            border_radius=10
         )
 
+        pygame.draw.rect(
+            s,
+            (202, 192, 164),
+            back_rect,
+            width=2,
+            border_radius=10
+        )
+
+        # Ikon panah ke kiri
+        pygame.draw.lines(
+            s,
+            COLORS["ink"],
+            False,
+            [
+                (1250, 25),
+                (1237, 35),
+                (1250, 45)
+            ],
+            3
+        )
+
+        pygame.draw.line(
+            s,
+            COLORS["ink"],
+            (1237, 35),
+            (1257, 35),
+            3
+        )
+
+        # Area klik tombol
+        self.buttons.append((back_rect, "levels"))
+
+       
         # ==========================================
-        # SIDEBAR STATISTIK COMPACT - KANAN ATAS
         # ==========================================
-        sidebar_rect = pygame.Rect(1020, 20, 245, 270)
+        # PANEL STATISTIK - KIRI ATAS
+        # ==========================================
+        sidebar_rect = pygame.Rect(10, 10, 200, 220)
 
         pygame.draw.rect(
             s,
@@ -456,7 +492,7 @@ class GameApp:
             level["name"],
             self.font,
             COLORS["ink"],
-            (1040, 35)
+            (40, 20)
         )
 
         draw_text(
@@ -464,7 +500,7 @@ class GameApp:
             f"LEVEL {level['number']}",
             self.small,
             COLORS["muted"],
-            (1040, 68)
+            (40, 45)
         )
 
         # Statistik
@@ -497,9 +533,8 @@ class GameApp:
                 line,
                 self.small,
                 COLORS["ink"],
-                (1040, 100 + i * 25)
+                (40, 70 + i * 20)
             )
-
         # ==========================================
         # TOOLBAR BAWAH
         # ==========================================

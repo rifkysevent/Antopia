@@ -8,7 +8,7 @@ from world.pheromone import PetaFeromon
 from world.environment import LingkunganMap, TRAP_POSITIONS
 
 class LevelSimulation:
-    def __init__(self, level, assets, size=(980, 720)):
+    def __init__(self, level, assets, size=(1280, 625)):
         self.level = level
         self.width, self.height = size
         self.rng = random.Random(level["number"] * 711)
