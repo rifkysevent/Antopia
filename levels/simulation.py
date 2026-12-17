@@ -1,6 +1,8 @@
 """Simulasi level: koloni, makanan, feromon, dan gelombang kepiting."""
 import random
 import pygame
+import heapq
+import math
 from entities import Pekerja, Prajurit, Ratu, Kepiting
 from world.pheromone import PetaFeromon
 from world.environment import LingkunganMap, TRAP_POSITIONS
@@ -99,95 +101,191 @@ class LevelSimulation:
         elif level["theme"] == "storm":
             self.obstacles = [(360,160,75),(650,500,90)]
 
-    def move_worker(self, worker, target, pheromone_kind, dt):
-        """Gerakan pekerja lebih halus dengan mempertimbangkan feromon dan momentum."""
-        direction = pygame.Vector2(target) - worker.pos
+    def find_path(self, start, target, pheromone_kind):
+        cell = 20
 
-        if direction.length() < 13:
+        cols = self.width // cell
+        rows = self.height // cell
+
+        def to_world(node):
+            return pygame.Vector2(
+                node[0] * cell + cell / 2,
+                node[1] * cell + cell / 2
+            )
+
+        def is_walkable(node):
+            x, y = node
+
+            if not (0 <= x < cols and 0 <= y < rows):
+                return False
+
+            return not self.environment.is_blocked(
+                to_world(node),
+                margin=14
+            )
+
+        def nearest_open(pos):
+            origin = (
+                int(pos.x // cell),
+                int(pos.y // cell)
+            )
+
+            for radius in range(10):
+                for dy in range(-radius, radius + 1):
+                    for dx in range(-radius, radius + 1):
+                        node = (
+                            origin[0] + dx,
+                            origin[1] + dy
+                        )
+
+                        if is_walkable(node):
+                            return node
+
+            return None
+
+        start_node = nearest_open(start)
+        goal_node = nearest_open(target)
+
+        if start_node is None or goal_node is None:
+            return []
+
+        open_list = []
+        heapq.heappush(open_list, (0, start_node))
+
+        came_from = {}
+        cost_so_far = {start_node: 0}
+
+        directions = [
+            (-1, 0, 1), (1, 0, 1),
+            (0, -1, 1), (0, 1, 1),
+            (-1, -1, 1.414), (1, -1, 1.414),
+            (-1, 1, 1.414), (1, 1, 1.414)
+        ]
+
+        while open_list:
+            _, current = heapq.heappop(open_list)
+
+            if current == goal_node:
+                break
+
+            for dx, dy, step_cost in directions:
+                neighbor = (
+                    current[0] + dx,
+                    current[1] + dy
+                )
+
+                if not is_walkable(neighbor):
+                    continue
+
+                # Hindari memotong sudut tembok secara diagonal.
+                if dx != 0 and dy != 0:
+                    if (
+                        not is_walkable((current[0] + dx, current[1]))
+                        or not is_walkable((current[0], current[1] + dy))
+                    ):
+                        continue
+
+                point = to_world(neighbor)
+
+                scent = self.pheromones.intensitas(
+                    point,
+                    pheromone_kind
+                )
+
+                # Feromon menjadi preferensi ringan dalam pencarian jalur.
+                scent_bonus = min(max(scent, 0), 1) * 0.15
+                new_cost = cost_so_far[current] + step_cost * (
+                    1 - scent_bonus
+                )
+
+                if (
+                    neighbor not in cost_so_far
+                    or new_cost < cost_so_far[neighbor]
+                ):
+                    cost_so_far[neighbor] = new_cost
+
+                    heuristic = math.hypot(
+                        goal_node[0] - neighbor[0],
+                        goal_node[1] - neighbor[1]
+                    )
+
+                    priority = new_cost + heuristic
+
+                    heapq.heappush(
+                        open_list,
+                        (priority, neighbor)
+                    )
+
+                    came_from[neighbor] = current
+
+        if goal_node not in came_from and goal_node != start_node:
+            return []
+
+        path = []
+        current = goal_node
+
+        while current != start_node:
+            path.append(to_world(current))
+            current = came_from[current]
+
+        path.reverse()
+
+        # Titik akhir diarahkan ke posisi makanan atau sarang sebenarnya.
+        path.append(pygame.Vector2(target))
+
+        return path
+
+    def move_worker(self, worker, target, pheromone_kind, dt):
+        target = pygame.Vector2(target)
+
+        if worker.pos.distance_to(target) < 13:
+            worker.velocity *= 0
             return True
 
-        candidates = []
+        # Buat jalur baru jika target berubah atau belum memiliki jalur.
+        old_target = getattr(worker, "_path_target", None)
 
-        for dx, dy in (
-            (-1, 0), (1, 0), (0, -1), (0, 1),
-            (-1, -1), (1, -1), (-1, 1), (1, 1)
+        if (
+            old_target is None
+            or old_target.distance_to(target) > 12
+            or not getattr(worker, "_path", None)
         ):
-            candidate = worker.pos + pygame.Vector2(dx, dy) * 16
+            worker._path = self.find_path(
+                worker.pos,
+                target,
+                pheromone_kind
+            )
 
-            candidate.x = max(12, min(self.width - 12, candidate.x))
-            candidate.y = max(12, min(self.height - 12, candidate.y))
+            worker._path_target = target.copy()
+            worker._path_index = 0
 
-            if self.environment.is_blocked(candidate):
-                continue
+        path = worker._path
 
-            progress = worker.pos.distance_to(target) - candidate.distance_to(target)
-            scent = self.pheromones.intensitas(candidate, pheromone_kind)
+        if not path:
+            worker.velocity *= 0
+            return False
 
-            move_direction = candidate - worker.pos
+        # Lewati titik jalur yang sudah dicapai.
+        while worker._path_index < len(path):
+            waypoint = path[worker._path_index]
 
-            if worker.velocity.length_squared() > 1:
-                alignment = worker.velocity.normalize().dot(
-                    move_direction.normalize()
-                )
+            if worker.pos.distance_to(waypoint) < 9:
+                worker._path_index += 1
             else:
-                alignment = 0
+                break
 
-            # Mengutamakan tujuan, feromon, dan arah gerakan sebelumnya.
-            score = (
-                progress * 0.22
-                + scent * 3.0
-                + alignment * 5.0
-            )
+        if worker._path_index >= len(path):
+            worker.velocity *= 0
+            return worker.pos.distance_to(target) < 13
 
-            candidates.append((candidate, score))
+        waypoint = path[worker._path_index]
 
-        if not candidates:
-            return False
-
-        # Memilih arah terbaik, bukan arah acak setiap frame.
-        weighted_direction = pygame.Vector2(0, 0)
-
-        for candidate in candidates:
-            position, _ = candidate
-            move_direction = position - worker.pos
-
-            if move_direction.length_squared() == 0:
-                continue
-
-            progress = (
-                worker.pos.distance_to(target)
-                - position.distance_to(target)
-            )
-
-            scent = self.pheromones.intensitas(position, pheromone_kind)
-
-            weight = max(
-                0.1,
-                1.0 + progress * 0.14 + scent * 3.0
-            )
-
-            weighted_direction += move_direction.normalize() * weight
-
-        # Tetap beri prioritas pada tujuan utama.
-        if direction.length_squared() > 0:
-            weighted_direction += direction.normalize() * 2.5
-
-        # Pertahankan momentum agar arah tidak mudah berubah.
-        if worker.velocity.length_squared() > 1:
-            weighted_direction += worker.velocity.normalize() * 1.5
-
-        if weighted_direction.length_squared() == 0:
-            return False
-
-        steering_target = (
-            worker.pos + weighted_direction.normalize() * 24
-        )
-
+        # Gerakan halus sekaligus pemeriksaan tabrakan.
         worker.gerak_halus(
-            steering_target,
+            waypoint,
             dt,
             self.movement_multiplier(worker.pos),
-            self
+            world=self
         )
 
         return worker.pos.distance_to(target) < 13

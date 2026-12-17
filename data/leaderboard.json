@@ -3,7 +3,8 @@
     1,
     2,
     3,
-    4
+    4,
+    5
   ],
   "records": [
     {
@@ -28,6 +29,16 @@
     },
     {
       "player": "Pemain",
+      "level": 3,
+      "level_name": "Rawa Bakau",
+      "time_seconds": 370.46,
+      "food_delivered": 300,
+      "crabs_defeated": 2,
+      "ants_born": 32,
+      "ants_dead": 0
+    },
+    {
+      "player": "Pemain",
       "level": 1,
       "level_name": "Halaman Rumput",
       "time_seconds": 401.75,
@@ -44,6 +55,16 @@
       "food_delivered": 300,
       "crabs_defeated": 0,
       "ants_born": 29,
+      "ants_dead": 0
+    },
+    {
+      "player": "Pemain",
+      "level": 4,
+      "level_name": "Gua Karang",
+      "time_seconds": 723.08,
+      "food_delivered": 400,
+      "crabs_defeated": 0,
+      "ants_born": 16,
       "ants_dead": 0
     }
   ]
