@@ -12,7 +12,7 @@ from ui.widgets import draw_text, button
 class GameApp:
     def __init__(self):
         self.font = pygame.font.SysFont("arial", 22, bold=True)
-        self.small = pygame.font.SysFont("arial", 20, bold=True)
+        self.small = pygame.font.SysFont("arial", 20)
         self.title = pygame.font.SysFont("arial", 48, bold=True)
         self.assets = AssetStore()
         self.map_renderer = MapRenderer(self.assets)
@@ -244,7 +244,7 @@ class GameApp:
         draw_text(
             s,
             "Bangun koloni. Kumpulkan makanan. Lindungi ratu!",
-            self.small,
+            self.font,
             COLORS["white"],
             (center_x, 320),
             True
