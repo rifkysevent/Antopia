@@ -18,8 +18,44 @@ class LevelSimulation:
                                   assets.get("Armored Ant Warrior with Spear and Shield.png", (31,31))) for _ in range(2)]
         self.soldier_image = assets.get("Armored Ant Warrior with Spear and Shield.png", (31, 31))
         self.crab_image = assets.get("Top-Down Spiked Red Crab Sprite.png", (37,37))
-        self.food_positions = [pygame.Vector2(self.rng.randint(255,self.width-45), self.rng.randint(45,self.height-45))
-                               for _ in range(level["food"])]
+        self.environment = LingkunganMap(level, self.width, self.height)
+        self.food_positions = []
+        max_attempts = level["food"] * 30
+
+        # Penempatan makanan secara acak.
+        for _ in range(max_attempts):
+            if len(self.food_positions) >= level["food"]:
+                break
+
+            pos = pygame.Vector2(
+            self.rng.randint(255, self.width - 45),
+            self.rng.randint(45, self.height - 45)
+            )
+
+        if (
+            not self.environment.is_blocked(pos, margin=20)
+            and all(pos.distance_to(existing) > 18 for existing in self.food_positions)
+        ):
+            self.food_positions.append(pos)
+
+        # Posisi cadangan jika makanan belum mencapai target.
+        if len(self.food_positions) < level["food"]:
+            candidates = []
+
+        for y in range(55, self.height - 35, 25):
+            for x in range(255, self.width - 35, 25):
+                pos = pygame.Vector2(x, y)
+
+                if (
+                    not self.environment.is_blocked(pos, margin=20)
+                    and all(pos.distance_to(existing) > 18 for existing in self.food_positions)
+                ):
+                    candidates.append(pos)
+
+        self.rng.shuffle(candidates)
+
+        remaining = level["food"] - len(self.food_positions)
+        self.food_positions.extend(candidates[:remaining])
         self.food_total = 0
         self.food_collected = 0
         self.delivered = 0
@@ -29,7 +65,6 @@ class LevelSimulation:
         # untuk setiap prajurit pada setiap frame.
         self._danger_scan_timer = 0.0
         self._cached_danger = None
-        self.environment = LingkunganMap(level, self.width, self.height)
         self.environment_message = ""
         self.crabs = []
         self.crabs_remaining = level["crabs"]

@@ -32,7 +32,6 @@ class MapRenderer:
         nest = self.assets.get("Top-Down Rocky Anthill Nest.png", (142, 130))
         if nest:
             surface.blit(nest, (rect.left + 55, rect.centery - 65))
-        self._draw_food(surface, rect, rng, theme)
 
     def _draw_theme_features(self, surface, rect, theme, rng):
         if theme in ("swamp", "storm"):
