@@ -12,7 +12,7 @@ from ui.widgets import draw_text, button
 class GameApp:
     def __init__(self):
         self.font = pygame.font.SysFont("arial", 22, bold=True)
-        self.small = pygame.font.SysFont("arial", 16)
+        self.small = pygame.font.SysFont("arial", 20, bold=True)
         self.title = pygame.font.SysFont("arial", 48, bold=True)
         self.assets = AssetStore()
         self.map_renderer = MapRenderer(self.assets)
@@ -193,24 +193,152 @@ class GameApp:
         button(surface, rect, label, self.font)
         self.buttons.append((rect, action))
 
+    
+    
     def _draw_menu(self, s):
-        pygame.draw.rect(s, (116,157,86), (0,0,1280,720))
-        pygame.draw.circle(s, (142,177,103), (180,120), 180)
-        pygame.draw.circle(s, (101,145,78), (1120,620), 260)
-        nest = self.assets.get("Antopia Ant-Themed Logo.png", (350, 219))
-        if nest: s.blit(nest, (450, 25))
-        draw_text(s, "KOLONI SEMUT", self.title, COLORS["white"], (640,315), True)
-        draw_text(s, "Bangun koloni. Kumpulkan makanan. Lindungi ratu!", self.small, COLORS["white"], (640,365), True)
-        self._add_button(s, pygame.Rect(490,420,300,52), "MAIN", "play")
-        self._add_button(s, pygame.Rect(490,485,300,48), "LEADERBOARD", "scores")
-        self._add_button(s, pygame.Rect(490,545,300,48), "CARA BERMAIN", "how")
-        self._add_button(s, pygame.Rect(490,605,300,48), "KELUAR", "quit")
+        # ==========================================
+        # BACKGROUND
+        # ==========================================
+
+        # MASUKKAN NAMA GAMBAR BACKGROUND DISINI
+        bg = self.assets.get("background.png")
+
+        if bg:
+            bg = pygame.transform.smoothscale(
+                bg, s.get_size()
+            )
+            s.blit(bg, (0, 0))
+        else:
+            # Background default jika gambar belum tersedia
+            s.fill((116, 157, 86))
+
+        # ==========================================
+        # LOGO ANTOPIA
+        # ==========================================
+
+        # MASUKKAN NAMA GAMBAR LOGO DISINI
+        logo = self.assets.get("logo antopia.png")
+
+        if logo:
+            # Ukuran logo (lebar, tinggi)
+            logo_width = 400
+            logo_height = 200
+
+            logo = pygame.transform.smoothscale(
+                logo, (logo_width, logo_height)
+            )
+
+            # Posisi logo di tengah atas
+            logo_x = (s.get_width() - logo_width) // 2
+            logo_y = 35
+
+            s.blit(logo, (logo_x, logo_y))
+
+        # ==========================================
+        # JUDUL DAN SUBTITLE
+        # ==========================================
+
+        center_x = s.get_width() // 2
+
+
+        draw_text(
+            s,
+            "Bangun koloni. Kumpulkan makanan. Lindungi ratu!",
+            self.small,
+            COLORS["white"],
+            (center_x, 320),
+            True
+        )
+
+        # ==========================================
+        # BUTTON MENU
+        # ==========================================
+            
+        # ==========================================
+        # BUTTON MENU - LAYOUT 2 KIRI, 2 KANAN
+        # ==========================================
+
+        button_width = 320
+        button_height = 55
+        gap_x = 40
+        gap_y = 20
+
+        center_x = s.get_width() // 2
+
+        # Total lebar kedua kolom
+        total_width = (button_width * 2) + gap_x
+
+        # Posisi awal kolom kiri
+        left_x = (s.get_width() - total_width) // 2
+
+        # Posisi kolom kanan
+        right_x = left_x + button_width + gap_x
+
+        # Posisi baris
+        row1_y = 400
+        row2_y = row1_y + button_height + gap_y
+
+        # ==========================================
+        # KIRI ATAS - MAIN
+        # ==========================================
+
+        self._add_button(
+            s,
+            pygame.Rect(left_x, row1_y, button_width, button_height),
+            "MAIN",
+            "play"
+        )
+
+        # ==========================================
+        # KANAN ATAS - LEADERBOARD
+        # ==========================================
+
+        self._add_button(
+            s,
+            pygame.Rect(right_x, row1_y, button_width, button_height),
+            "LEADERBOARD",
+            "scores"
+        )
+
+        # ==========================================
+        # KIRI BAWAH - CARA BERMAIN
+        # ==========================================
+
+        self._add_button(
+            s,
+            pygame.Rect(left_x, row2_y, button_width, button_height),
+            "CARA BERMAIN",
+            "how"
+        )
+
+        # ==========================================
+        # KANAN BAWAH - KELUAR
+        # ==========================================
+
+        self._add_button(
+            s,
+            pygame.Rect(right_x, row2_y, button_width, button_height),
+            "KELUAR",
+            "quit"
+        )
+
+
 
     def _draw_levels(self, s):
+        # BACKGROUND MENU UTAMA
+        background = self.assets.get("background.png")
+
+        if background:
+            background = pygame.transform.smoothscale(
+                background, s.get_size()
+            )
+            s.blit(background, (0, 0))
+        else:
+            s.fill((116, 157, 86))
         draw_text(s, "PILIH LEVEL", self.title, COLORS["ink"], (640,55), True)
         unlocked_count = sum(1 for level in LEVELS if level["unlocked"])
         draw_text(s, f"Progres: {unlocked_count}/{len(LEVELS)} level terbuka",
-                  self.small, COLORS["muted"], (640, 100), True)
+                  self.small, COLORS["white"], (640, 100), True)
         for i, level in enumerate(LEVELS):
             col=i%2; row=i//2; x=210+col*450; y=145+row*155
             rect=pygame.Rect(x,y,390,125)
@@ -219,27 +347,47 @@ class GameApp:
             pygame.draw.rect(s,color,rect,border_radius=16); pygame.draw.rect(s,COLORS["green_dark"],rect,2,border_radius=16)
             draw_text(s,f"LEVEL {level['number']} — {level['name']}",self.font,COLORS["ink"],(x+18,y+15))
             draw_text(s,f"Makanan: {level['food']}   Kepiting: {level['crabs']}",self.small,COLORS["ink"],(x+18,y+52))
-            draw_text(s,level["challenge"] if unlocked else "Terkunci — menangkan level sebelumnya",self.small,COLORS["muted"],(x+18,y+82))
+            draw_text(s,level["challenge"] if unlocked else "Terkunci — menangkan level sebelumnya",self.small,COLORS["ink"],(x+18,y+82))
             if unlocked: self.buttons.append((rect,f"level:{i}"))
         self._add_button(s,pygame.Rect(30,645,150,48),"KEMBALI","back")
 
     def _draw_how(self, s):
-        draw_text(s,"CARA BERMAIN",self.title,COLORS["ink"],(640,70),True)
+        # BACKGROUND MENU UTAMA
+        background = self.assets.get("background.png")
+
+        if background:
+            background = pygame.transform.smoothscale(
+                background, s.get_size()
+            )
+            s.blit(background, (0, 0))
+        else:
+            s.fill((116, 157, 86))
+        draw_text(s,"CARA BERMAIN",self.title,COLORS["white"],(640,70),True)
         lines=["• Pekerja mencari makanan dan membawanya ke sarang.","• Klik kiri: letakkan jejak feromon makanan / jalur.","• Klik tengah: tandai lokasi bahaya untuk memanggil prajurit.","• Klik kanan: hapus feromon di area yang dipilih.","• Prajurit mengejar kepiting di sekitar sarang atau tanda bahaya.","• Tetaskan pekerja atau prajurit menggunakan makanan di sarang.","• Menang jika semua makanan terkumpul dan ratu tetap hidup.","• Kalah jika HP ratu mencapai 0."]
-        for i,line in enumerate(lines): draw_text(s,line,self.font,COLORS["ink"],(190,190+i*48))
+        for i,line in enumerate(lines): draw_text(s,line,self.font,COLORS["white"],(190,190+i*48))
         self._add_button(s,pygame.Rect(30,645,150,48),"KEMBALI","back")
 
     def _draw_scores(self, s):
+        # BACKGROUND MENU UTAMA
+        background = self.assets.get("background.png")
+
+        if background:
+            background = pygame.transform.smoothscale(
+                background, s.get_size()
+            )
+            s.blit(background, (0, 0))
+        else:
+            s.fill((116, 157, 86))
         draw_text(s, "LEADERBOARD", self.title, COLORS["ink"], (640, 65), True)
         draw_text(s, "Catatan kemenangan tersimpan di perangkat ini", self.small,
-                  COLORS["muted"], (640, 112), True)
+                  COLORS["white"], (640, 112), True)
         headers = [("NO", 170), ("PEMAIN", 255), ("LEVEL", 480), ("WAKTU", 690),
                    ("KEPITING", 850), ("SEMUT MATI", 1040)]
         for label, x in headers:
             draw_text(s, label, self.small, COLORS["green_dark"], (x, 165), True)
         if not self.records:
             draw_text(s, "Belum ada kemenangan. Selesaikan level untuk masuk leaderboard.",
-                      self.font, COLORS["muted"], (640, 360), True)
+                      self.font, COLORS["white"], (640, 360), True)
         else:
             for i, record in enumerate(self.records[:10]):
                 y = 205 + i * 39
