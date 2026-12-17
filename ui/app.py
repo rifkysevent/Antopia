@@ -119,7 +119,17 @@ class GameApp:
                 self.simulation.speed_multiplier = int(event.unicode)
             return
         if event.type == pygame.MOUSEBUTTONDOWN and self.screen == "game" and self.simulation:
-            if event.button in (1, 2, 3) and pos[0] < 980 and self.simulation.state == "playing":
+            
+            if (
+                event.button in (1, 2, 3)
+                and pos[0] < 980
+                and self.simulation.state == "playing"
+                and not any(
+                    rect.collidepoint(pos)
+                    for rect, action in self.buttons
+                )
+            ):
+
                 if event.button == 1:
                     self.simulation.pheromones.tambah(pos, "food", 0.95, 2)
                     self.simulation.pheromones.tambah(pos, "home", 0.45, 1)
@@ -187,8 +197,8 @@ class GameApp:
         pygame.draw.rect(s, (116,157,86), (0,0,1280,720))
         pygame.draw.circle(s, (142,177,103), (180,120), 180)
         pygame.draw.circle(s, (101,145,78), (1120,620), 260)
-        nest = self.assets.get("Top-Down Rocky Anthill Nest.png", (210,192))
-        if nest: s.blit(nest, (535,80))
+        nest = self.assets.get("Antopia Ant-Themed Logo.png", (350, 219))
+        if nest: s.blit(nest, (450, 25))
         draw_text(s, "KOLONI SEMUT", self.title, COLORS["white"], (640,315), True)
         draw_text(s, "Bangun koloni. Kumpulkan makanan. Lindungi ratu!", self.small, COLORS["white"], (640,365), True)
         self._add_button(s, pygame.Rect(490,420,300,52), "MAIN", "play")
@@ -247,55 +257,246 @@ class GameApp:
                     draw_text(s, value, self.small, COLORS["ink"], (x, y), True)
         self._add_button(s, pygame.Rect(30,645,150,48), "KEMBALI", "back")
 
+    
     def _draw_game_preview(self, s):
-        level=LEVELS[self.selected_level]
-        map_rect=pygame.Rect(0,0,980,720)
-        self.map_renderer.draw(s,map_rect,level)
-        pygame.draw.rect(s,(247,241,221),(980,0,300,720))
-        pygame.draw.line(s,(202,192,164),(980,0),(980,720),3)
-        draw_text(s,level["name"],self.font,COLORS["ink"],(1005,28))
-        draw_text(s,f"LEVEL {level['number']}",self.small,COLORS["muted"],(1005,65))
-        stats=[f"Timer       00:00",f"Sisa makanan  {level['food']}","HP Ratu      100 / 100","Pekerja      0","Prajurit     0",f"Kepiting     {level['crabs']}"]
-        for i,line in enumerate(stats): draw_text(s,line,self.small,COLORS["ink"],(1005,125+i*38))
+        level = LEVELS[self.selected_level]
         sim = self.simulation
+
+        # ==========================================
+        # AREA GAMEPLAY
+        # ==========================================
+        # Area gameplay tidak termasuk toolbar bawah
+        map_rect = pygame.Rect(0, 0, 1280, 625)
+        self.map_renderer.draw(s, map_rect, level)
+
         if sim:
             sim.draw_entities(s)
-            # Panel status dan kontrol permainan.
-            pygame.draw.rect(s,(247,241,221),(980,0,300,720))
-            pygame.draw.line(s,(202,192,164),(980,0),(980,720),3)
-            draw_text(s,level["name"],self.font,COLORS["ink"],(1005,24))
-            draw_text(s,f"LEVEL {level['number']}",self.small,COLORS["muted"],(1005,58))
+
+        # ==========================================
+        # TOMBOL KEMBALI - POJOK KIRI ATAS
+        # ==========================================
+        self._add_button(
+            s,
+            pygame.Rect(20, 15, 200, 45),
+            "KEMBALI KE LEVEL",
+            "levels"
+        )
+
+        # ==========================================
+        # SIDEBAR STATISTIK COMPACT - KANAN ATAS
+        # ==========================================
+        sidebar_rect = pygame.Rect(1020, 20, 245, 270)
+
+        pygame.draw.rect(
+            s,
+            (247, 241, 221),
+            sidebar_rect,
+            border_radius=15
+        )
+
+        pygame.draw.rect(
+            s,
+            (202, 192, 164),
+            sidebar_rect,
+            width=2,
+            border_radius=15
+        )
+
+        # Judul level
+        draw_text(
+            s,
+            level["name"],
+            self.font,
+            COLORS["ink"],
+            (1040, 35)
+        )
+
+        draw_text(
+            s,
+            f"LEVEL {level['number']}",
+            self.small,
+            COLORS["muted"],
+            (1040, 68)
+        )
+
+        # Statistik
+        if sim:
             elapsed = int(sim.elapsed)
-            stats=[f"Waktu       {elapsed//60:02d}:{elapsed%60:02d}",
-                   f"Makanan     {sim.delivered}/{level['food']}",
-                   f"Stok sarang {sim.stored_food}",
-                   f"HP Ratu     {sim.queen.hp}/100",
-                   f"Pekerja     {len(sim.workers)}",
-                   f"Prajurit    {len(sim.soldiers)}",
-                   f"Kepiting    {len(sim.crabs)} + {sim.crabs_remaining}"]
-            for i,line in enumerate(stats): draw_text(s,line,self.small,COLORS["ink"],(1005,100+i*30))
-            draw_text(s,"PANEL KONTROL",self.font,COLORS["green_dark"],(1005,330))
-            self._add_button(s,pygame.Rect(1005,370,125,42),"+ PEKERJA","hatch_worker")
-            self._add_button(s,pygame.Rect(1140,370,125,42),"+ PRAJURIT","hatch_soldier")
-            self._add_button(s,pygame.Rect(1005,425,125,42),"JEDA / LANJUT","pause")
-            self._add_button(s,pygame.Rect(1140,425,125,42),f"KECEPATAN {sim.speed_multiplier}X","speed")
-            draw_text(s,"Klik kiri: feromon makanan",self.small,COLORS["muted"],(1005,490))
-            draw_text(s,"Klik tengah: feromon bahaya",self.small,COLORS["muted"],(1005,515))
-            draw_text(s,"Klik kanan: hapus feromon",self.small,COLORS["muted"],(1005,540))
-            draw_text(s,"Tombol 1 / 2 / 3: kecepatan",self.small,COLORS["muted"],(1005,565))
-            if getattr(sim, "ui_message", ""):
-                draw_text(s,sim.ui_message,self.small,COLORS["green_dark"],(1005,595))
-            if sim.paused:
-                draw_text(s,"DIJEDA",self.font,COLORS["red"],(490,35),True)
-            if sim.state in ("won","lost"):
-                overlay=pygame.Surface((980,720),pygame.SRCALPHA); overlay.fill((30,35,25,165)); s.blit(overlay,(0,0))
-                title="LEVEL SELESAI!" if sim.state=="won" else "KOLONI KALAH"
-                draw_text(s,title,self.title,COLORS["white"],(490,285),True)
-                detail=f"Waktu: {int(sim.elapsed)//60:02d}:{int(sim.elapsed)%60:02d}" if sim.state=="won" else "HP ratu mencapai 0"
-                draw_text(s,detail,self.font,COLORS["white"],(490,345),True)
-                self._add_button(s,pygame.Rect(330,405,150,48),"ULANGI","restart")
-                self._add_button(s,pygame.Rect(500,405,150,48),"LEVEL","levels")
-                if sim.state=="won" and self.selected_level < len(LEVELS)-1:
-                    LEVELS[self.selected_level+1]["unlocked"] = True
-                    self._add_button(s,pygame.Rect(415,465,170,48),"BERIKUTNYA","next")
-            self._add_button(s,pygame.Rect(1010,620,235,48),"KEMBALI KE LEVEL","levels")
+
+            stats = [
+                f"Waktu       {elapsed // 60:02d}:{elapsed % 60:02d}",
+                f"Makanan     {sim.delivered}/{level['food']}",
+                f"Stok sarang {sim.stored_food}",
+                f"HP Ratu     {sim.queen.hp}/100",
+                f"Pekerja     {len(sim.workers)}",
+                f"Prajurit    {len(sim.soldiers)}",
+                f"Kepiting    {len(sim.crabs)} + {sim.crabs_remaining}"
+            ]
+        else:
+            stats = [
+                "Waktu       00:00",
+                f"Makanan     0/{level['food']}",
+                "Stok sarang 0",
+                "HP Ratu     100/100",
+                "Pekerja     0",
+                "Prajurit    0",
+                f"Kepiting    {level['crabs']}"
+            ]
+
+        for i, line in enumerate(stats):
+            draw_text(
+                s,
+                line,
+                self.small,
+                COLORS["ink"],
+                (1040, 100 + i * 25)
+            )
+
+        # ==========================================
+        # TOOLBAR BAWAH
+        # ==========================================
+        toolbar_rect = pygame.Rect(0, 625, 1280, 95)
+
+        pygame.draw.rect(
+            s,
+            (225, 218, 195),
+            toolbar_rect
+        )
+
+        pygame.draw.line(
+            s,
+            (202, 192, 164),
+            (0, 625),
+            (1280, 625),
+            3
+        )
+
+        toolbar_y = 642
+        toolbar_height = 55
+
+        # Summon pekerja
+        self._add_button(
+            s,
+            pygame.Rect(20, toolbar_y, 260, toolbar_height),
+            "+ SUMMON PEKERJA",
+            "hatch_worker"
+        )
+
+        # Summon prajurit
+        self._add_button(
+            s,
+            pygame.Rect(300, toolbar_y, 260, toolbar_height),
+            "+ SUMMON PRAJURIT",
+            "hatch_soldier"
+        )
+
+        # Pause / lanjut
+        pause_label = "LANJUT" if sim and sim.paused else "JEDA"
+
+        self._add_button(
+            s,
+            pygame.Rect(580, toolbar_y, 300, toolbar_height),
+            f"{pause_label} / LANJUT",
+            "pause"
+        )
+
+        # Kecepatan
+        speed = sim.speed_multiplier if sim else 1
+
+        self._add_button(
+            s,
+            pygame.Rect(900, toolbar_y, 360, toolbar_height),
+            f"UP KECEPATAN {speed}X",
+            "speed"
+        )
+
+        # ==========================================
+        # STATUS PAUSE
+        # ==========================================
+        if sim and sim.paused:
+            draw_text(
+                s,
+                "DIJEDA",
+                self.font,
+                COLORS["red"],
+                (640, 330),
+                True
+            )
+
+        # ==========================================
+        # OVERLAY MENANG / KALAH
+        # ==========================================
+        
+        # ==========================================
+        # OVERLAY MENANG / KALAH - CENTER SCREEN
+        # ==========================================
+        if sim and sim.state in ("won", "lost"):
+
+            overlay = pygame.Surface(
+                (1280, 625),
+                pygame.SRCALPHA
+            )
+            overlay.fill((30, 35, 25, 165))
+            s.blit(overlay, (0, 0))
+
+            title = (
+                "LEVEL SELESAI!"
+                if sim.state == "won"
+                else "KOLONI KALAH"
+            )
+
+            # Judul tepat di tengah
+            draw_text(
+                s,
+                title,
+                self.title,
+                COLORS["white"],
+                (640, 200),
+                True
+            )
+
+            detail = (
+                f"Waktu: {int(sim.elapsed) // 60:02d}:"
+                f"{int(sim.elapsed) % 60:02d}"
+                if sim.state == "won"
+                else "HP ratu mencapai 0"
+            )
+
+            # Detail tepat di tengah
+            draw_text(
+                s,
+                detail,
+                self.font,
+                COLORS["white"],
+                (640, 265),
+                True
+            )
+
+            # Dua tombol berjejer dan terpusat
+            self._add_button(
+                s,
+                pygame.Rect(480, 320, 150, 48),
+                "ULANGI",
+                "restart"
+            )
+
+            self._add_button(
+                s,
+                pygame.Rect(650, 320, 150, 48),
+                "LEVEL",
+                "levels"
+            )
+
+            # Tombol level berikutnya
+            if (
+                sim.state == "won"
+                and self.selected_level < len(LEVELS) - 1
+            ):
+                LEVELS[self.selected_level + 1]["unlocked"] = True
+
+                self._add_button(
+                    s,
+                    pygame.Rect(555, 390, 170, 48),
+                    "BERIKUTNYA",
+                    "next"
+                )

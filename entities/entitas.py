@@ -34,7 +34,8 @@ class Entitas(ABC):
     def terima_damage(self, damage):
         self.hp = self.hp - max(0, int(damage))
 
-    def gerak_halus(self, target, dt, multiplier=1.0):
+    
+    def gerak_halus(self, target, dt, multiplier=1.0, world=None):
         direction = pygame.Vector2(target) - self.pos
 
         if direction.length_squared() < 1:
@@ -42,11 +43,12 @@ class Entitas(ABC):
             return True
 
         max_speed = self._kecepatan * multiplier
+
         desired_velocity = direction.normalize() * min(
-            max_speed, direction.length() / max(dt, 0.001)
+            max_speed,
+            direction.length() / max(dt, 0.001)
         )
 
-        # Menghaluskan perubahan arah dan kecepatan.
         self.velocity = self.velocity.lerp(
             desired_velocity,
             min(1.0, 8.0 * dt)
@@ -59,10 +61,51 @@ class Entitas(ABC):
                 math.atan2(self.velocity.y, self.velocity.x)
             ) + self.rotation_offset
 
-        self.x += self.velocity.x * dt
-        self.y += self.velocity.y * dt
+        # ==========================================
+        # COLLISION TEMBOK
+        # ==========================================
+        next_x = self.x + self.velocity.x * dt
+        next_y = self.y + self.velocity.y * dt
+
+        if world is not None:
+            margin = max(self.size) // 2
+
+            # Batas map
+            next_x = max(
+                margin,
+                min(world.width - margin, next_x)
+            )
+
+            next_y = max(
+                margin,
+                min(world.height - margin, next_y)
+            )
+
+            # Cek gerakan horizontal
+            horizontal_pos = pygame.Vector2(next_x, self.y)
+
+            if world.environment.is_blocked(
+                horizontal_pos,
+                margin=margin
+            ):
+                self.velocity.x *= -0.4
+                next_x = self.x
+
+            # Cek gerakan vertikal
+            vertical_pos = pygame.Vector2(next_x, next_y)
+
+            if world.environment.is_blocked(
+                vertical_pos,
+                margin=margin
+            ):
+                self.velocity.y *= -0.4
+                next_y = self.y
+
+        self.x = next_x
+        self.y = next_y
 
         return direction.length() < 13
+
 
     def gambar(self, surface):
         if self.image:

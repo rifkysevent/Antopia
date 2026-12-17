@@ -8,8 +8,15 @@ class Semut(Entitas):
         self.target = None
         self.carrying = False
 
-    def _move_to(self, target, dt, multiplier=1.0):
-        return self.gerak_halus(target, dt, multiplier)
+    
+    def _move_to(self, target, dt, multiplier=1.0, world=None):
+        return self.gerak_halus(
+            target,
+            dt,
+            multiplier,
+            world
+        )
+
 
     def update(self, dt, world):
         raise NotImplementedError("Kelas Semut harus diimplementasikan oleh jenis semut turunannya.")

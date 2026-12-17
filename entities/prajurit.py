@@ -24,4 +24,11 @@ class Prajurit(Semut):
                     self.attack_cooldown = 0.55
                 return
             patrol_target = nearest.pos
-        self._move_to(patrol_target, dt, world.movement_multiplier(self.pos))
+        
+        self._move_to(
+            patrol_target,
+            dt,
+            world.movement_multiplier(self.pos),
+            world
+        )
+

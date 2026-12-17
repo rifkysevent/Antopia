@@ -3,7 +3,7 @@ import random
 import pygame
 from entities import Pekerja, Prajurit, Ratu, Kepiting
 from world.pheromone import PetaFeromon
-from world.environment import LingkunganMap
+from world.environment import LingkunganMap, TRAP_POSITIONS
 
 class LevelSimulation:
     def __init__(self, level, assets, size=(980, 720)):
@@ -22,40 +22,54 @@ class LevelSimulation:
         self.food_positions = []
         max_attempts = level["food"] * 30
 
-        # Penempatan makanan secara acak.
+        # ==========================================
+        # PENEMPATAN MAKANAN SECARA RANDOM
+        # ==========================================
         for _ in range(max_attempts):
             if len(self.food_positions) >= level["food"]:
                 break
 
             pos = pygame.Vector2(
-            self.rng.randint(255, self.width - 45),
-            self.rng.randint(45, self.height - 45)
+                self.rng.randint(255, self.width - 45),
+                self.rng.randint(45, self.height - 45)
             )
 
-        if (
-            not self.environment.is_blocked(pos, margin=20)
-            and all(pos.distance_to(existing) > 18 for existing in self.food_positions)
-        ):
-            self.food_positions.append(pos)
+            if (
+                not self.environment.is_blocked(pos, margin=20)
+                and all(
+                    pos.distance_to(existing) > 18
+                    for existing in self.food_positions
+                )
+            ):
+                self.food_positions.append(pos)
 
-        # Posisi cadangan jika makanan belum mencapai target.
+        # ==========================================
+        # POSISI CADANGAN JIKA MAKANAN BELUM CUKUP
+        # ==========================================
+        candidates = []
+
         if len(self.food_positions) < level["food"]:
-            candidates = []
+            for y in range(55, self.height - 35, 25):
+                for x in range(255, self.width - 35, 25):
+                    pos = pygame.Vector2(x, y)
 
-        for y in range(55, self.height - 35, 25):
-            for x in range(255, self.width - 35, 25):
-                pos = pygame.Vector2(x, y)
+                    if (
+                        not self.environment.is_blocked(pos, margin=20)
+                        and all(
+                            pos.distance_to(existing) > 18
+                            for existing in self.food_positions
+                        )
+                    ):
+                        candidates.append(pos)
 
-                if (
-                    not self.environment.is_blocked(pos, margin=20)
-                    and all(pos.distance_to(existing) > 18 for existing in self.food_positions)
-                ):
-                    candidates.append(pos)
+            self.rng.shuffle(candidates)
 
-        self.rng.shuffle(candidates)
+            remaining = level["food"] - len(self.food_positions)
 
-        remaining = level["food"] - len(self.food_positions)
-        self.food_positions.extend(candidates[:remaining])
+            self.food_positions.extend(
+                candidates[:remaining]
+            )
+
         self.food_total = 0
         self.food_collected = 0
         self.delivered = 0
@@ -172,7 +186,8 @@ class LevelSimulation:
         worker.gerak_halus(
             steering_target,
             dt,
-            self.movement_multiplier(worker.pos)
+            self.movement_multiplier(worker.pos),
+            self
         )
 
         return worker.pos.distance_to(target) < 13
@@ -242,9 +257,15 @@ class LevelSimulation:
     def update(self, dt):
         if self.paused or self.state != "playing":
             return
+        
         dt *= self.speed_multiplier
         self.elapsed += dt
+
+        # Update mekanisme lingkungan
+        self.environment.update(dt)
+
         self._danger_scan_timer -= dt
+
         rate = 0.035 if self.level["number"] != 2 else 0.075
         self.pheromones.evaporasi(dt, rate)
         for ant in self.workers + self.soldiers:
@@ -256,11 +277,47 @@ class LevelSimulation:
                 # Makanan yang dibawa semut mati jatuh dan dapat diambil lagi (SRS).
                 self.food_positions.append(ant.pos.copy())
                 ant.carrying = False
+        
         for crab in self.crabs:
             was_alive = crab.alive
+
             crab.update(dt, self)
+
+            # Damage jebakan duri
+            if crab.alive:
+                for trap_index, trap_pos in enumerate(
+                    TRAP_POSITIONS.get(self.level["theme"], [])
+                ):
+                    cooldown = crab.trap_cooldowns.get(
+                        trap_index, 0.0
+                    )
+
+                    cooldown = max(0.0, cooldown - dt)
+                    crab.trap_cooldowns[trap_index] = cooldown
+
+                    trap_center = pygame.Vector2(trap_pos)
+
+                    # Radius kontak kepiting + radius jebakan
+                    collision_distance = (
+                        crab.size[0] / 2 + 22
+                    )
+
+                    if (
+                        crab.pos.distance_to(trap_center)
+                        <= collision_distance
+                        and cooldown <= 0
+                    ):
+                        crab.terima_damage(8)
+
+                        # Jeda sebelum jebakan memberikan damage lagi
+                        crab.trap_cooldowns[trap_index] = 0.8
+
+                        if not crab.alive:
+                            break
+
             if was_alive and not crab.alive:
                 self.crabs_defeated += 1
+
         self.crabs = [c for c in self.crabs if c.alive]
         self.workers = [a for a in self.workers if a.alive]
         self.soldiers = [a for a in self.soldiers if a.alive]
@@ -281,7 +338,13 @@ class LevelSimulation:
             self.ui_message = "Seluruh target makanan berhasil dikirim!"
 
     def draw_entities(self, surface):
+        
+        # Efek lingkungan digambar di atas map,
+        # tetapi tetap di bawah entitas.
+        self.environment.draw_effects(surface)
+
         self.pheromones.draw(surface)
+
         for pos in self.food_positions:
             pygame.draw.circle(surface, (105,75,40), (int(pos.x+2),int(pos.y+3)), 5)
             pygame.draw.circle(surface, (244,190,65), (int(pos.x),int(pos.y)), 5)

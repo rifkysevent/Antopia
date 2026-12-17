@@ -2,6 +2,26 @@
 import math
 import pygame
 
+
+# Posisi jebakan duri berdasarkan koordinat map.
+# Koordinat menggunakan titik tengah jebakan.
+
+TRAP_POSITIONS = {
+    "grass": [
+        (330, 140),
+        (520, 360),
+        (760, 560),
+    ],
+    "swamp": [
+        (330, 120),
+        (520, 270),
+        (720, 420),
+        (830, 580),
+        (450, 600),
+    ],
+}
+
+
 class LingkunganMap:
     def __init__(self, level, width, height):
         self.theme = level["theme"]

@@ -11,6 +11,7 @@ class Kepiting(Entitas):
         self.boss = boss
         self.target_refresh = 0.0
         self.cached_target = None
+        self.trap_cooldowns = {}
 
     def update(self, dt, world):
         if not self.alive:
@@ -29,7 +30,21 @@ class Kepiting(Entitas):
                 world.deposit_danger(self.pos)
                 self.cooldown = 1.15 if self.boss else 1.0
         else:
-            self._move_to(target.pos, dt, world.movement_multiplier(self.pos))
+            
+            self._move_to(
+                target.pos,
+                dt,
+                world.movement_multiplier(self.pos),
+                world
+            )
 
-    def _move_to(self, target, dt, multiplier=1.0):
-        return self.gerak_halus(target, dt, multiplier)
+
+    
+    def _move_to(self, target, dt, multiplier=1.0, world=None):
+        return self.gerak_halus(
+            target,
+            dt,
+            multiplier,
+            world
+        )
+

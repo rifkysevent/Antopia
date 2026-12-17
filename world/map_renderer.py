@@ -2,6 +2,7 @@
 import random
 import pygame
 from settings import COLORS
+from world.environment import TRAP_POSITIONS
 
 PALETTES = {
     "grass": ((112, 157, 83), (91, 137, 71), (144, 177, 99)),
@@ -43,13 +44,13 @@ class MapRenderer:
                 for pos in positions:
                     surface.blit(pond, pos)
         if theme == "grass":
-            self._scatter_traps(surface, rect, rng, 3)
+            self._scatter_traps(surface, rect, "grass")
         elif theme == "beach":
             for _ in range(14):
                 x = rng.randint(rect.left + 220, rect.right - 30); y = rng.randint(rect.top + 20, rect.bottom - 25)
                 pygame.draw.ellipse(surface, (235, 220, 177), (x, y, 17, 9))
         elif theme == "swamp":
-            self._scatter_traps(surface, rect, rng, 5)
+            self._scatter_traps(surface, rect, "swamp")
         elif theme == "cave":
             # Batu besar membentuk lorong berliku/labirin sederhana.
             for x, y, w, h in [(250, 35, 190, 35), (470, 145, 35, 190), (650, 300, 220, 35), (300, 500, 210, 32)]:
@@ -60,12 +61,22 @@ class MapRenderer:
             for y in range(rect.top + 25, rect.bottom, 85):
                 pygame.draw.arc(surface, (157, 184, 188), (rect.left+210, y, rect.width-250, 34), 0, 3.14, 2)
 
-    def _scatter_traps(self, surface, rect, rng, count):
+    
+    def _scatter_traps(self, surface, rect, theme):
         trap = self.assets.get("thorn_trap.png", (48, 44))
-        if trap:
-            for _ in range(count):
-                x = rng.randint(rect.left + 220, rect.right - 60); y = rng.randint(rect.top + 30, rect.bottom - 60)
-                surface.blit(trap, (x, y))
+
+        if not trap:
+            return
+
+        positions = TRAP_POSITIONS.get(theme, [])
+
+        for x, y in positions:
+            trap_rect = trap.get_rect(
+                center=(rect.left + x, rect.top + y)
+            )
+
+            surface.blit(trap, trap_rect)
+
 
     def _draw_food(self, surface, rect, rng, theme):
         colors = {"grass": (245, 190, 67), "beach": (224, 117, 55), "swamp": (210, 190, 82), "cave": (224, 177, 83), "storm": (235, 193, 90)}
