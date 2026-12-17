@@ -1,0 +1,50 @@
+{
+  "unlocked_levels": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "records": [
+    {
+      "player": "Pemain",
+      "level": 1,
+      "level_name": "Halaman Rumput",
+      "time_seconds": 208.4,
+      "food_delivered": 100,
+      "crabs_defeated": 0,
+      "ants_born": 15,
+      "ants_dead": 0
+    },
+    {
+      "player": "Pemain",
+      "level": 2,
+      "level_name": "Pantai Berpasir",
+      "time_seconds": 275.14,
+      "food_delivered": 200,
+      "crabs_defeated": 0,
+      "ants_born": 19,
+      "ants_dead": 0
+    },
+    {
+      "player": "Pemain",
+      "level": 1,
+      "level_name": "Halaman Rumput",
+      "time_seconds": 401.75,
+      "food_delivered": 100,
+      "crabs_defeated": 0,
+      "ants_born": 18,
+      "ants_dead": 0
+    },
+    {
+      "player": "Pemain",
+      "level": 3,
+      "level_name": "Rawa Bakau",
+      "time_seconds": 499.37,
+      "food_delivered": 300,
+      "crabs_defeated": 0,
+      "ants_born": 29,
+      "ants_dead": 0
+    }
+  ]
+}
