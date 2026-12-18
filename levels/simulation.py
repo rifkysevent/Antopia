@@ -7,8 +7,10 @@ from entities import Pekerja, Prajurit, Ratu, Kepiting
 from world.pheromone import PetaFeromon
 from world.environment import LingkunganMap, TRAP_POSITIONS
 
+CRAB_SPAWN_END = 0.8
+
 class LevelSimulation:
-    def __init__(self, level, assets, size=(1280, 625)):
+    def __init__(self, level, assets, size=(980, 720)):
         self.level = level
         self.width, self.height = size
         self.rng = random.Random(level["number"] * 711)
@@ -23,6 +25,8 @@ class LevelSimulation:
         self.environment = LingkunganMap(level, self.width, self.height)
         self.food_positions = []
         max_attempts = level["food"] * 30
+
+        # Penempatan makanan random
         for _ in range(max_attempts):
             if len(self.food_positions) >= level["food"]:
                 break
@@ -41,6 +45,7 @@ class LevelSimulation:
             ):
                 self.food_positions.append(pos)
 
+        # posisi cadangan jika makanan belum cukup
         candidates = []
 
         if len(self.food_positions) < level["food"]:
@@ -70,8 +75,6 @@ class LevelSimulation:
         self.delivered = 0
         self.stored_food = 0
         self.pheromones = PetaFeromon(self.width, self.height)
-        # Pemindaian feromon bahaya dibatasi agar tidak mengulang scan grid
-        # untuk setiap prajurit pada setiap frame.
         self._danger_scan_timer = 0.0
         self._cached_danger = None
         self.environment_message = ""
@@ -397,9 +400,7 @@ class LevelSimulation:
                         if not crab.alive:
                             break
 
-        # Hitung semua kematian setelah seluruh update selesai, sebelum daftar
-        # difilter. Dengan begitu semut yang mati oleh kepiting dan kepiting
-        # yang mati oleh prajurit atau jebakan tetap terhitung tepat satu kali.
+        # Hitung semua kematian setelah seluruh update selesai
         for ant in self.workers + self.soldiers:
             if not ant.alive and not getattr(ant, "_counted", False):
                 ant._counted = True
@@ -417,12 +418,16 @@ class LevelSimulation:
         self.workers = [a for a in self.workers if a.alive]
         self.soldiers = [a for a in self.soldiers if a.alive]
         self.spawn_timer -= dt
-        if self.crabs_remaining > 0 and self.spawn_timer <= 0:
+        total_crabs = self.level["crabs"]
+        spawn_span = self.level["food"] * CRAB_SPAWN_END
+        crabs_due = min(total_crabs, 1 + int(self.delivered / spawn_span * total_crabs))
+        crabs_spawned = total_crabs - self.crabs_remaining
+        if self.crabs_remaining > 0 and crabs_spawned < crabs_due and self.spawn_timer <= 0:
             x = self.rng.choice((self.width-35, self.width-70, self.width//2+120))
             y = self.rng.randint(45,self.height-45)
             self.crabs.append(Kepiting(x,y,self.crab_image))
             self.crabs_remaining -= 1
-            self.spawn_timer = max(1.8, 7.0 - self.level["number"]*0.6)
+            self.spawn_timer = 1.5  # jeda kecil agar tidak muncul beruntun
         if self.crabs_remaining == 0 and not self.crabs and self.boss_pending and not self.boss_spawned:
             self.crabs.append(Kepiting(self.width-55, self.height//2, self.crab_image, boss=True))
             self.boss_spawned = True
@@ -433,8 +438,7 @@ class LevelSimulation:
             self.ui_message = "Seluruh target makanan berhasil dikirim!"
 
     def draw_entities(self, surface):
-        # Efek lingkungan digambar di atas map,
-        # tetapi tetap di bawah entitas.
+        # Efek lingkungan digambar di atas map di bawah entitas
         self.environment.draw_effects(surface)
 
         self.pheromones.draw(surface)

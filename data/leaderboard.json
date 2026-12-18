@@ -11,11 +11,31 @@
       "player": "Pemain",
       "level": 2,
       "level_name": "Pantai Berpasir",
+      "time_seconds": 271.88,
+      "food_delivered": 200,
+      "crabs_defeated": 8,
+      "ants_born": 22,
+      "ants_dead": 1
+    },
+    {
+      "player": "Pemain",
+      "level": 2,
+      "level_name": "Pantai Berpasir",
       "time_seconds": 427.28,
       "food_delivered": 200,
       "crabs_defeated": 8,
       "ants_born": 23,
       "ants_dead": 3
+    },
+    {
+      "player": "Pemain",
+      "level": 5,
+      "level_name": "Badai Pasang",
+      "time_seconds": 618.4,
+      "food_delivered": 500,
+      "crabs_defeated": 41,
+      "ants_born": 47,
+      "ants_dead": 10
     }
   ]
 }
