@@ -212,11 +212,7 @@ class GameApp:
             # Background default jika gambar belum tersedia
             s.fill((116, 157, 86))
 
-        # ==========================================
         # LOGO ANTOPIA
-        # ==========================================
-
-        # MASUKKAN NAMA GAMBAR LOGO DISINI
         logo = self.assets.get("logo antopia.png")
 
         if logo:
@@ -230,14 +226,12 @@ class GameApp:
 
             # Posisi logo di tengah atas
             logo_x = (s.get_width() - logo_width) // 2
-            logo_y = 35
+            logo_y = 20
 
             s.blit(logo, (logo_x, logo_y))
 
-        # ==========================================
-        # JUDUL DAN SUBTITLE
-        # ==========================================
 
+        # JUDUL DAN SUBTITLE
         center_x = s.get_width() // 2
 
 
@@ -250,14 +244,7 @@ class GameApp:
             True
         )
 
-        # ==========================================
         # BUTTON MENU
-        # ==========================================
-            
-        # ==========================================
-        # BUTTON MENU - LAYOUT 2 KIRI, 2 KANAN
-        # ==========================================
-
         button_width = 320
         button_height = 55
         gap_x = 40
@@ -278,10 +265,7 @@ class GameApp:
         row1_y = 400
         row2_y = row1_y + button_height + gap_y
 
-        # ==========================================
         # KIRI ATAS - MAIN
-        # ==========================================
-
         self._add_button(
             s,
             pygame.Rect(left_x, row1_y, button_width, button_height),
@@ -289,10 +273,7 @@ class GameApp:
             "play"
         )
 
-        # ==========================================
         # KANAN ATAS - LEADERBOARD
-        # ==========================================
-
         self._add_button(
             s,
             pygame.Rect(right_x, row1_y, button_width, button_height),
@@ -300,10 +281,7 @@ class GameApp:
             "scores"
         )
 
-        # ==========================================
         # KIRI BAWAH - CARA BERMAIN
-        # ==========================================
-
         self._add_button(
             s,
             pygame.Rect(left_x, row2_y, button_width, button_height),
@@ -311,10 +289,7 @@ class GameApp:
             "how"
         )
 
-        # ==========================================
         # KANAN BAWAH - KELUAR
-        # ==========================================
-
         self._add_button(
             s,
             pygame.Rect(right_x, row2_y, button_width, button_height),
@@ -410,9 +385,6 @@ class GameApp:
         level = LEVELS[self.selected_level]
         sim = self.simulation
 
-        # ==========================================
-        # AREA GAMEPLAY
-        # ==========================================
         # Area gameplay tidak termasuk toolbar bawah
         map_rect = pygame.Rect(0, 0, 1280, 625)
         self.map_renderer.draw(s, map_rect, level)
@@ -420,9 +392,6 @@ class GameApp:
         if sim:
             sim.draw_entities(s)
 
-        # ==========================================
-        # TOMBOL KEMBALI - PANAH KECIL KANAN ATAS
-        # ==========================================
         back_rect = pygame.Rect(1225, 15, 40, 40)
 
         pygame.draw.rect(
@@ -464,11 +433,7 @@ class GameApp:
         # Area klik tombol
         self.buttons.append((back_rect, "levels"))
 
-       
-        # ==========================================
-        # ==========================================
         # PANEL STATISTIK - KIRI ATAS
-        # ==========================================
         sidebar_rect = pygame.Rect(10, 10, 200, 220)
 
         pygame.draw.rect(
@@ -535,9 +500,8 @@ class GameApp:
                 COLORS["ink"],
                 (40, 70 + i * 20)
             )
-        # ==========================================
+
         # TOOLBAR BAWAH
-        # ==========================================
         toolbar_rect = pygame.Rect(0, 625, 1280, 95)
 
         pygame.draw.rect(
@@ -593,9 +557,7 @@ class GameApp:
             "speed"
         )
 
-        # ==========================================
         # STATUS PAUSE
-        # ==========================================
         if sim and sim.paused:
             draw_text(
                 s,
@@ -606,13 +568,7 @@ class GameApp:
                 True
             )
 
-        # ==========================================
-        # OVERLAY MENANG / KALAH
-        # ==========================================
-        
-        # ==========================================
         # OVERLAY MENANG / KALAH - CENTER SCREEN
-        # ==========================================
         if sim and sim.state in ("won", "lost"):
 
             overlay = pygame.Surface(

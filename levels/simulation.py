@@ -23,10 +23,6 @@ class LevelSimulation:
         self.environment = LingkunganMap(level, self.width, self.height)
         self.food_positions = []
         max_attempts = level["food"] * 30
-
-        # ==========================================
-        # PENEMPATAN MAKANAN SECARA RANDOM
-        # ==========================================
         for _ in range(max_attempts):
             if len(self.food_positions) >= level["food"]:
                 break
@@ -45,9 +41,6 @@ class LevelSimulation:
             ):
                 self.food_positions.append(pos)
 
-        # ==========================================
-        # POSISI CADANGAN JIKA MAKANAN BELUM CUKUP
-        # ==========================================
         candidates = []
 
         if len(self.food_positions) < level["food"]:
@@ -367,18 +360,9 @@ class LevelSimulation:
         rate = 0.035 if self.level["number"] != 2 else 0.075
         self.pheromones.evaporasi(dt, rate)
         for ant in self.workers + self.soldiers:
-            was_alive = ant.alive
             ant.update(dt, self)
-            if was_alive and not ant.alive:
-                self.ants_dead += 1
-            if not ant.alive and getattr(ant, "carrying", False):
-                # Makanan yang dibawa semut mati jatuh dan dapat diambil lagi.
-                self.food_positions.append(ant.pos.copy())
-                ant.carrying = False
-        
-        for crab in self.crabs:
-            was_alive = crab.alive
 
+        for crab in self.crabs:
             crab.update(dt, self)
 
             # Damage jebakan duri
@@ -413,7 +397,20 @@ class LevelSimulation:
                         if not crab.alive:
                             break
 
-            if was_alive and not crab.alive:
+        # Hitung semua kematian setelah seluruh update selesai, sebelum daftar
+        # difilter. Dengan begitu semut yang mati oleh kepiting dan kepiting
+        # yang mati oleh prajurit atau jebakan tetap terhitung tepat satu kali.
+        for ant in self.workers + self.soldiers:
+            if not ant.alive and not getattr(ant, "_counted", False):
+                ant._counted = True
+                self.ants_dead += 1
+                if ant.carrying:
+                    # Makanan yang dibawa semut mati jatuh dan dapat diambil lagi (SRS).
+                    self.food_positions.append(ant.pos.copy())
+                    ant.carrying = False
+        for crab in self.crabs:
+            if not crab.alive and not getattr(crab, "_counted", False):
+                crab._counted = True
                 self.crabs_defeated += 1
 
         self.crabs = [c for c in self.crabs if c.alive]
@@ -436,7 +433,6 @@ class LevelSimulation:
             self.ui_message = "Seluruh target makanan berhasil dikirim!"
 
     def draw_entities(self, surface):
-        
         # Efek lingkungan digambar di atas map,
         # tetapi tetap di bawah entitas.
         self.environment.draw_effects(surface)

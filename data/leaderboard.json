@@ -9,83 +9,13 @@
   "records": [
     {
       "player": "Pemain",
-      "level": 1,
-      "level_name": "Halaman Rumput",
-      "time_seconds": 208.4,
-      "food_delivered": 100,
-      "crabs_defeated": 0,
-      "ants_born": 15,
-      "ants_dead": 0
-    },
-    {
-      "player": "Pemain",
-      "level": 1,
-      "level_name": "Halaman Rumput",
-      "time_seconds": 224.94,
-      "food_delivered": 100,
-      "crabs_defeated": 0,
-      "ants_born": 15,
-      "ants_dead": 0
-    },
-    {
-      "player": "Pemain",
       "level": 2,
       "level_name": "Pantai Berpasir",
-      "time_seconds": 275.14,
+      "time_seconds": 427.28,
       "food_delivered": 200,
-      "crabs_defeated": 0,
-      "ants_born": 19,
-      "ants_dead": 0
-    },
-    {
-      "player": "Pemain",
-      "level": 3,
-      "level_name": "Rawa Bakau",
-      "time_seconds": 370.46,
-      "food_delivered": 300,
-      "crabs_defeated": 2,
-      "ants_born": 32,
-      "ants_dead": 0
-    },
-    {
-      "player": "Pemain",
-      "level": 1,
-      "level_name": "Halaman Rumput",
-      "time_seconds": 401.75,
-      "food_delivered": 100,
-      "crabs_defeated": 0,
-      "ants_born": 18,
-      "ants_dead": 0
-    },
-    {
-      "player": "Pemain",
-      "level": 3,
-      "level_name": "Rawa Bakau",
-      "time_seconds": 496.9,
-      "food_delivered": 300,
-      "crabs_defeated": 2,
-      "ants_born": 32,
-      "ants_dead": 0
-    },
-    {
-      "player": "Pemain",
-      "level": 3,
-      "level_name": "Rawa Bakau",
-      "time_seconds": 499.37,
-      "food_delivered": 300,
-      "crabs_defeated": 0,
-      "ants_born": 29,
-      "ants_dead": 0
-    },
-    {
-      "player": "Pemain",
-      "level": 4,
-      "level_name": "Gua Karang",
-      "time_seconds": 723.08,
-      "food_delivered": 400,
-      "crabs_defeated": 0,
-      "ants_born": 16,
-      "ants_dead": 0
+      "crabs_defeated": 8,
+      "ants_born": 23,
+      "ants_dead": 3
     }
   ]
 }
