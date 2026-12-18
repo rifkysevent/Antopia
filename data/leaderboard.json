@@ -19,6 +19,16 @@
     },
     {
       "player": "Pemain",
+      "level": 4,
+      "level_name": "Gua Karang",
+      "time_seconds": 372.34,
+      "food_delivered": 400,
+      "crabs_defeated": 25,
+      "ants_born": 39,
+      "ants_dead": 8
+    },
+    {
+      "player": "Pemain",
       "level": 2,
       "level_name": "Pantai Berpasir",
       "time_seconds": 427.28,
