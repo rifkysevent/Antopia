@@ -39,6 +39,16 @@
     },
     {
       "player": "Pemain",
+      "level": 3,
+      "level_name": "Rawa Bakau",
+      "time_seconds": 550.79,
+      "food_delivered": 300,
+      "crabs_defeated": 15,
+      "ants_born": 34,
+      "ants_dead": 3
+    },
+    {
+      "player": "Pemain",
       "level": 5,
       "level_name": "Badai Pasang",
       "time_seconds": 618.4,
